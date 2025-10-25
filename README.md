@@ -42,6 +42,6 @@ cd personnel-management-system
 docker-compose up -d --build
 
 # Access the application
-# Frontend: http://localhost:3000
+# Frontend: http://localhost:3001
 # Main API: http://localhost:5000
 # Matching Service: http://localhost:5001
