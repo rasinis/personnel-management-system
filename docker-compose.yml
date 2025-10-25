@@ -1,0 +1,57 @@
+version: '3.8'
+
+# ...existing code...
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: personnel_management
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  main-service:
+    build: ./backend/main-service
+    ports:
+      - "5000:5000"  # Changed from 6000 to 5000
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: password
+      DB_NAME: personnel_management
+      MATCHING_SERVICE_URL: http://matching-service:5001
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  matching-service:
+    build: ./backend/matching-service
+    ports:
+      - "5001:5001"  # Changed from 6001 to 5001
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: password
+      DB_NAME: personnel_management
+    depends_on:
+      - mysql
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"  # Keep 3000 (safe port)
+    depends_on:
+      - main-service
+
+volumes:
+  mysql_data:
+  
